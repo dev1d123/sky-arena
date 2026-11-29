@@ -1,0 +1,218 @@
+[gd_scene load_steps=24 format=3 uid="uid://dron000000001"]
+
+[ext_resource type="Script" path="res://scripts/drone.gd" id="1_dron_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.3, 0.35, 1.3)
+
+[sub_resource type="StandardMaterial3D" id="Material_Fuselage"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_Fuselage"]
+material = SubResource("Material_Fuselage")
+size = Vector3(0.45, 0.18, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Material_Glow"]
+albedo_color = Color(0.1, 0.8, 1, 1)
+emission_enabled = true
+emission = Color(0.1, 0.8, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_Eye"]
+material = SubResource("Material_Glow")
+size = Vector3(0.25, 0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Material_Arm"]
+albedo_color = Color(0.08, 0.09, 0.11, 1)
+metallic = 0.9
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_Arm"]
+material = SubResource("Material_Arm")
+size = Vector3(0.07, 0.05, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Material_Motor"]
+albedo_color = Color(0.9, 0.3, 0.1, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Motor"]
+material = SubResource("Material_Motor")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Material_Blade"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+roughness = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_Blade"]
+material = SubResource("Material_Blade")
+size = Vector3(0.36, 0.015, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Material_MechArm"]
+albedo_color = Color(0.25, 0.28, 0.32, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_ArmSegment1"]
+material = SubResource("Material_MechArm")
+size = Vector3(0.09, 1.1, 0.09)
+
+[sub_resource type="SphereMesh" id="SphereMesh_Joint"]
+material = SubResource("Material_Motor")
+radius = 0.08
+height = 0.16
+
+[sub_resource type="BoxMesh" id="BoxMesh_ArmSegment2"]
+material = SubResource("Material_MechArm")
+size = Vector3(0.08, 1.0, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Material_ClawGlow"]
+albedo_color = Color(1, 0.5, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_ClawBase"]
+material = SubResource("Material_MechArm")
+size = Vector3(0.22, 0.07, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Finger"]
+material = SubResource("Material_ClawGlow")
+size = Vector3(0.045, 0.28, 0.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_grab"]
+radius = 0.85
+
+[node name="Drone" type="CharacterBody3D"]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_dron_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="ModelPivot" type="Node3D" parent="."]
+
+[node name="Fuselage" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("BoxMesh_Fuselage")
+
+[node name="FrontEye" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.32)
+mesh = SubResource("BoxMesh_Eye")
+
+[node name="ArmDiagonal1" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.06, 0)
+mesh = SubResource("BoxMesh_Arm")
+
+[node name="ArmDiagonal2" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0.06, 0)
+mesh = SubResource("BoxMesh_Arm")
+
+[node name="MotorFL" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0.12, -0.39)
+mesh = SubResource("CylinderMesh_Motor")
+
+[node name="PropellerFL" type="Node3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0.18, -0.39)
+
+[node name="Blade" type="MeshInstance3D" parent="ModelPivot/PropellerFL"]
+mesh = SubResource("BoxMesh_Blade")
+
+[node name="MotorFR" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.12, -0.39)
+mesh = SubResource("CylinderMesh_Motor")
+
+[node name="PropellerFR" type="Node3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.18, -0.39)
+
+[node name="Blade" type="MeshInstance3D" parent="ModelPivot/PropellerFR"]
+mesh = SubResource("BoxMesh_Blade")
+
+[node name="MotorBL" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0.12, 0.39)
+mesh = SubResource("CylinderMesh_Motor")
+
+[node name="PropellerBL" type="Node3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0.18, 0.39)
+
+[node name="Blade" type="MeshInstance3D" parent="ModelPivot/PropellerBL"]
+mesh = SubResource("BoxMesh_Blade")
+
+[node name="MotorBR" type="MeshInstance3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.12, 0.39)
+mesh = SubResource("CylinderMesh_Motor")
+
+[node name="PropellerBR" type="Node3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.18, 0.39)
+
+[node name="Blade" type="MeshInstance3D" parent="ModelPivot/PropellerBR"]
+mesh = SubResource("BoxMesh_Blade")
+
+[node name="MechArmRoot" type="Node3D" parent="ModelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0.15)
+
+[node name="ShoulderJoint" type="Node3D" parent="ModelPivot/MechArmRoot"]
+
+[node name="ShoulderMesh" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint"]
+mesh = SubResource("SphereMesh_Joint")
+
+[node name="ArmSegment1" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+mesh = SubResource("BoxMesh_ArmSegment1")
+
+[node name="ElbowJoint" type="Node3D" parent="ModelPivot/MechArmRoot/ShoulderJoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, 0)
+
+[node name="ElbowMesh" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint"]
+mesh = SubResource("SphereMesh_Joint")
+
+[node name="ArmSegment2" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_ArmSegment2")
+
+[node name="ClawWrist" type="Node3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0, 0)
+
+[node name="ClawBaseMesh" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist"]
+mesh = SubResource("BoxMesh_ClawBase")
+
+[node name="FingerL" type="Node3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.03, 0)
+
+[node name="FingerLMesh" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist/FingerL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("BoxMesh_Finger")
+
+[node name="FingerR" type="Node3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.03, 0)
+
+[node name="FingerRMesh" type="MeshInstance3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist/FingerR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("BoxMesh_Finger")
+
+[node name="HoldPoint" type="Marker3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+
+[node name="GrabArea" type="Area3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ModelPivot/MechArmRoot/ShoulderJoint/ElbowJoint/ClawWrist/GrabArea"]
+shape = SubResource("SphereShape3D_grab")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.2, 0)
+collision_mask = 0
+spring_length = 6.5
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.5)
+current = true
+fov = 75.0

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://ball000000001"]
+
+[ext_resource type="Script" path="res://scripts/ball.gd" id="1_ball_script"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ball"]
+friction = 0.6
+bounce = 0.45
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ball"]
+radius = 0.35
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+radius = 0.35
+height = 0.7
+
+[node name="Ball" type="RigidBody3D" groups=["ball", "grabbable"]]
+collision_layer = 3
+collision_mask = 3
+mass = 2.0
+physics_material_override = SubResource("PhysicsMaterial_ball")
+script = ExtResource("1_ball_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_ball")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_ball")
